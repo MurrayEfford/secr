@@ -117,7 +117,7 @@ AICcompatible.secrlist <- function(object, ...) {
     }
     stopifnot(inherits(allargs, "secrlist"))
     if (length(allargs)==1) {
-        dataOK <- groupsOK <- CLOK <- hcovOK <- binomNOK <- TRUE
+        dataOK <- groupsOK <- CLOK <- hcovOK <- binomNOK <- chatOK <- likOK <- TRUE
     }
     else {
         identicalNF <- function(a,b) {
@@ -131,9 +131,40 @@ AICcompatible.secrlist <- function(object, ...) {
         CLOK <- sapply(allargs[-1], function(x) identical(x$CL, allargs[[1]]$CL))
         hcovOK <- sapply(allargs[-1], function(x) identical(x$hcov, allargs[[1]]$hcov))
         binomNOK <- sapply(allargs[-1], function(x) identical(x$details$binomN, allargs[[1]]$details$binomN))
+        ## c-hat scales the log-likelihood (or its components) of a fit; if it differs among
+        ## models the scaled log-likelihoods are not on a common scale (see secr_chatOK)
+        chatOK <- sapply(allargs[-1], function(x) secr_chatOK(x, allargs[[1]]))
+        ## telemetry 'marking' fits contain a likelihood component (the pattern of unmarked cues
+        ## across detectors) only when density has covariates, including session
+        likOK <- sapply(allargs[-1], function(x) secr_markinglik(x) == secr_markinglik(allargs[[1]]))
     }
-    c(data = all(dataOK),  CL = all(CLOK), groups = all(groupsOK), hcov = all(hcovOK), 
-      binomN = all(binomNOK) ) 
+    c(data = all(dataOK),  CL = all(CLOK), groups = all(groupsOK), hcov = all(hcovOK),
+      binomN = all(binomNOK), chat = all(chatOK), likelihood = all(likOK))
+}
+############################################################################################
+
+## Do two fits have the same c-hat (all components, all sessions)? NULL and 1 are equivalent.
+secr_chatOK <- function (a, b, tol = 1e-6) {
+    ## [[ ]] with exact matching: details$chat would partially match details$chatonly
+    ca <- unlist(a$details[["chat"]])
+    cb <- unlist(b$details[["chat"]])
+    if (is.null(ca)) ca <- 1
+    if (is.null(cb)) cb <- 1
+    if (length(ca) != length(cb)) {
+        ## e.g. c(1,1) against 1: equivalent if all values are 1
+        return (all(ca == 1) && all(cb == 1))
+    }
+    isTRUE(all.equal(as.numeric(ca), as.numeric(cb), tolerance = tol))
+}
+
+## Does a telemetry 'marking' fit include the component for the pattern of unmarked cues across
+## detectors? (generalsecrloglik: density has covariates, including session, and not CL)
+## FALSE for other fits, so that the check has no effect on them.
+secr_markinglik <- function (object) {
+    cap <- object$capthist
+    tt <- try(telemetrytype(traps(if (ms(cap)) cap[[1]] else cap)), silent = TRUE)
+    if (inherits(tt, "try-error") || !identical(tt, "marking")) return (FALSE)
+    isTRUE(!object$CL) && length(object$parindx$D) > 1
 }
 ############################################################################################
 

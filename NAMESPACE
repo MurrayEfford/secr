@@ -92,7 +92,6 @@ importFrom (stringr,
     str_pad, 
     str_length)
 
-
 export (secr.fit)
 export (secr.refit)
 export (list.secr.fit)
@@ -224,6 +223,7 @@ export (MCgof)
 export (LLsurface)
 export (region.N)
 export (AICcompatible)
+export (commonChat)
 export (modelAverage)
 
 export (derivedDcoef)

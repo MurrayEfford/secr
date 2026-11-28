@@ -63,8 +63,10 @@ unmarked sightings across detectors (usually the Pearson chi-square statistic di
 degrees of freedom, at least 1). Simulation of `chat' (\code{details$nsim}) is not available for
 this telemetry type; use \code{details$chatmethod = "analytic"}.
 
-\code{details$chatmethod} is \code{"simulate"} (default) or \code{"analytic"}. The default
-estimates overdispersion by simulation when \code{details$nsim > 0}. With
+\code{details$chatmethod} is \code{"simulate"} (default, except for telemetry type `marking') or
+\code{"analytic"} (default for telemetry type `marking' unless \code{details$chat} is
+supplied). The simulation method estimates overdispersion by simulation when
+\code{details$nsim > 0}. With
 \code{"analytic"} the overdispersion is computed from the variance of the total count of
 unmarked sightings implied by the model (compound Poisson: the cues from one animal fall at
 several detectors), without simulation. It is computed at the parameter values in
@@ -277,9 +279,10 @@ phases of a spatial capture--mark--resight study. The default is to assume a
 common home-range centre (\code{splitmarked = FALSE}). 
 
 \code{details$telemetryint} selects the method for integrating over the activity
-centres of telemetered animals. The default \code{"mask"} sums over mask cells,
+centres of telemetered animals. \code{"mask"} sums over mask cells,
 which requires a mask spacing small relative to \eqn{\sigma/\sqrt{n}} for an animal with
-\eqn{n} fixes. The alternative \code{"GH"} uses Gauss-Hermite quadrature centred
+\eqn{n} fixes. It is the default except for telemetry type `marking' without
+\code{details$userdist}, where the default is \code{"GH"}. \code{"GH"} uses Gauss-Hermite quadrature centred
 on the mean of the animal's fixes; it is faster and independent of mask spacing, but
 places the quadrature nodes without regard to the mask, so there is no restriction
 to habitat in the mask. Currently available only for telemetry type 'marking' (for which

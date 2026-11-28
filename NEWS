@@ -1,14 +1,24 @@
-Changes in version 5.6.2 (2026-11-26)
+Changes in version 5.6.2 (2026-11-29)
 
 New features or changed behaviour of old functions
     o  secr.fit() new details argument 'bysession' evaluates session components 
        of a multi-session likelihood in parallel
     o  secr.fit() for multi-session data is much faster (R code for the session
        likelihood is no longer re-created and recompiled at each evaluation)
+    o  secr.fit() details argument defaults to telemetryint = "GH" and 
+       chatmethod = "analytic" when telemetrytype = "marking" unless, respectively, 
+       userdist or chat is supplied
+    o  new function commonChat() re-evaluates a list of fitted sighting or telemetrytype = 
+       "marking" models with one c-hat
+    o  AICcompatible() has extra elements 'chat' and 'likelihood' and returns FALSE when 
+       c-hat differs or when only one model has the detector-pattern component
+    o  'markingCH' simulated telemetrytype "marking" data for examples 
 
 Bugs fixed
-    o  none
-
+    o  secr.fit(details = list(LLonly = TRUE)) with chatmethod = "analytic" returned 
+       the negative c-hat vector instead of the log-likelihood. It now evaluates 
+       c-hat at the start and returns the scaled log-likelihood.
+       
 Changes in version 5.6.1 (2026-11-25)
 
 New features or changed behaviour of old functions

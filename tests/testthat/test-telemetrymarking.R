@@ -157,7 +157,8 @@ test_that("Gauss-Hermite integration is accurate for HEX (few fixes per collar)"
     ch <- addSightings(ch, unmarked = Tu, verify = FALSE)
     LLgh <- function () {
         as.numeric(secr.fit(ch, mask = msk, detectfn = "HEX", trace = FALSE, start = log(c(50, 1, 4)),
-                            details = list(safeLL = TRUE, uselog = TRUE, telemetryint = "GH", LLonly = TRUE)))
+                            details = list(safeLL = TRUE, uselog = TRUE, telemetryint = "GH", LLonly = TRUE,
+                                           chatmethod = "simulate")))   # unscaled: tests the integration only
     }
     ll7 <- LLgh()
     orig <- secr:::secr_telemGH
@@ -171,7 +172,8 @@ test_that("Gauss-Hermite integration is accurate for HEX (few fixes per collar)"
     fine <- make.mask(tr, buffer = 90, spacing = 1.5, type = "traprect")
     llfine <- function (int) {
         as.numeric(secr.fit(ch, mask = fine, detectfn = "HEX", trace = FALSE, start = log(c(50, 1, 4)),
-                            details = list(safeLL = TRUE, uselog = TRUE, telemetryint = int, LLonly = TRUE)))
+                            details = list(safeLL = TRUE, uselog = TRUE, telemetryint = int, LLonly = TRUE,
+                                           chatmethod = "simulate")))
     }
     expect_lt(abs(llfine("GH") - llfine("mask")), 0.05)
 })
@@ -218,7 +220,7 @@ test_that("marking input checks", {
     expect_error(secr.fit(ch0, detectfn = "HHN", mask = msk, trace = FALSE),
                  "requires counts Tu")
     expect_error(secr.fit(ch, detectfn = "HHN", mask = msk, trace = FALSE,
-                          details = list(nsim = 10)),
+                          details = list(chatmethod = "simulate", nsim = 10)),
                  "not available for telemetrytype 'marking'")
     expect_error(secr.fit(ch, detectfn = "HHN", mask = msk, trace = FALSE,
                           details = list(telemetryint = "none")),
@@ -522,4 +524,27 @@ test_that("session with no collared animals: D ~ session shares detection parame
     chB <- ch[[2]]
     expect_error(suppressWarnings(secr.fit(chB, mask = mk, detectfn = "HHN", trace = FALSE)),
                  "at least one session")
+})
+
+test_that("defaults for telemetry type 'marking': GH integration and analytic c-hat", {
+    skip_on_cran()
+    fit <- secr.fit(markingCH, mask = markingCHmask, detectfn = "HHN", trace = FALSE)
+    expect_equal(fit$details$telemetryint, "GH")
+    expect_equal(fit$details$chatmethod, "analytic")
+    expect_gt(fit$details$chat[1], 1)
+    ## explicit settings override the defaults
+    fit2 <- secr.fit(markingCH, mask = markingCHmask, detectfn = "HHN", trace = FALSE,
+        details = list(telemetryint = "mask", chatmethod = "simulate"))
+    expect_equal(fit2$details$telemetryint, "mask")
+    expect_equal(fit2$details$chatmethod, "simulate")
+    expect_equal(as.numeric(unlist(fit2$details$chat)), c(1, 1, 1))
+    ## a supplied c-hat is not replaced by the analytic c-hat
+    fit3 <- secr.fit(markingCH, mask = markingCHmask, detectfn = "HHN", trace = FALSE,
+        details = list(chat = c(2, 1, 1)))
+    expect_equal(fit3$details$chatmethod, "simulate")
+    expect_equal(as.numeric(unlist(fit3$details$chat)), c(2, 1, 1))
+    ## LLonly returns the log-likelihood (scaled by c-hat at start), not the c-hat
+    ll <- secr.fit(markingCH, mask = markingCHmask, detectfn = "HHN", trace = FALSE,
+        start = fit$fit$par, details = list(LLonly = TRUE))
+    expect_equal(as.numeric(ll), as.numeric(logLik(fit)), tolerance = 1e-4)
 })

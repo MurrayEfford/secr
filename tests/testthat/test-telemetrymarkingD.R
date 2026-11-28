@@ -134,7 +134,8 @@ test_that("chatmethod input checks", {
                           details = list(chatmethod = "analytic")),
                  "only for telemetrytype 'marking'")
     expect_error(secr.fit(chd, detectfn = "HHN", mask = mskd, model = list(D ~ z), trace = FALSE,
-                          details = list(nsim = 10)), "chatmethod = 'analytic'")
+                          details = list(chatmethod = "simulate", nsim = 10)),
+                 "chatmethod = 'analytic'")
 })
 
 test_that("density model: fit, Dcw from derived(), sandwich variance", {

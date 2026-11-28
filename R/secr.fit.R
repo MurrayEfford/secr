@@ -203,6 +203,13 @@ secr.fit <- function (capthist,  model = list(), mask = NULL,
         defaultdetails$safeLL <- TRUE
         defaultdetails$uselog <- TRUE
     }
+    ## telemetry type 'marking': Gauss-Hermite integration over the activity centres of collared
+    ## animals (not available with userdist) and analytic c-hat (unless c-hat is supplied) 2026-11-29
+    if (anytelem && any(sapply(if (secr::ms(capthist)) capthist else list(capthist),
+                               function(x) identical(telemetrytype(traps(x)), "marking")))) {
+        if (is.null(details[["userdist"]])) defaultdetails$telemetryint <- "GH"
+        if (is.null(details[["chat"]])) defaultdetails$chatmethod <- "analytic"
+    }
     if (!is.null(attr(capthist,'cutval'))) {
         defaultdetails$cutval <- attr(capthist,'cutval')
     }
@@ -890,6 +897,29 @@ secr.fit <- function (capthist,  model = list(), mask = NULL,
         if (is.null(start) || any(is.na(start)))   ## is.list(start))
             stop ("must provide full vector of beta parameter values in 'start'")
         prep <- proc.time()
+        ## analytic c-hat (details$nsim = 1 is the signal that c-hat is wanted) is evaluated at
+        ## 'start' and used to scale the likelihood, as in the first pass of a fit; without this
+        ## the call below would return the c-hat in place of the log-likelihood 2026-11-29
+        if (identical(details$chatmethod, "analytic") && details$nsim > 0) {
+            chat <- loglikefn (
+                beta       = start,
+                parindx    = parindx,
+                link       = link,
+                fixed      = fixed,
+                designD    = designD,
+                designNE   = designNE,
+                design     = design,
+                design0    = design0,
+                detectfn   = detectfn,
+                learnedresponse = learnedresponse,
+                sessionlevels = sessionlevels,
+                CL         = CL,
+                data       = data,
+                details    = details
+            )
+            details$chat <- apply(chat, 2, mean)
+            details$nsim <- 0
+        }
         LL <- - loglikefn (
             beta       = start,
             parindx    = parindx,
