@@ -888,13 +888,17 @@ secr_sessionLL <- function (data, beta, parindx, CL, detectfn, learnedresponse, 
                 comp[5,1] <- dpois(Tutotal, mu, log = TRUE) / details$chat[1]
             }
 
-            ## Density covariates: the pooled count above informs the density level only.
+            ## The pooled count above informs the density level only.
             ## The shape of the unmarked cues across detectors, given their total, is
             ## multinomial with probabilities proportional to the population cue rates by
             ## detector (no subtraction of marked animals; the density level cancels).
             ## It is scaled by details$chat[3] (Pearson dispersion across detectors),
             ## which for 'marking' replaces the unused Tn slot.
-            if (nzD > 0) {
+            ## 2026-12-01 included in every full likelihood, also when density has no
+            ## coefficients other than the intercept (D ~ 1), so that D ~ 1 and D ~ session
+            ## (or any density model) have the same likelihood components and are comparable.
+            ## (With CL this point is reached only when density has coefficients.)
+            if (!CL || nzD > 0) {
                 Tuk   <- rowSums(data$MRdata$Tu)[seq_len(ncol(ElamK))]
                 mupop <- rowSums(tmp$Tumusk)[seq_len(ncol(ElamK))]
                 if (any(!is.finite(mupop)) || any(mupop <= 0 & Tuk > 0)) {

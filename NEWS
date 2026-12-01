@@ -1,4 +1,4 @@
-Changes in version 5.6.2 (2026-11-29)
+Changes in version 5.6.2 (2026-12-01)
 
 New features or changed behaviour of old functions
     o  secr.fit() new details argument 'bysession' evaluates session components 
@@ -13,6 +13,12 @@ New features or changed behaviour of old functions
     o  AICcompatible() has extra elements 'chat' and 'likelihood' and returns FALSE when 
        c-hat differs or when only one model has the detector-pattern component
     o  'markingCH' simulated telemetrytype "marking" data for examples 
+    o  for telemetrytype "marking", the likelihood in secr.fit() now includes the 
+       factor for the pattern of unmarked cues across detectors (conditional on 
+       their total) also when density is homogeneous (D ~ 1). Estimates of detection 
+       parameters for D ~ 1 may differ from earlier versions if detectors differ in 
+       detection (e.g., a detector covariate), and D ~ 1 and D ~ session models are 
+       now comparable by AIC. 
 
 Bugs fixed
     o  secr.fit(details = list(LLonly = TRUE)) with chatmethod = "analytic" returned 

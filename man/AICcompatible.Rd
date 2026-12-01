@@ -46,10 +46,11 @@ log-likelihood by many units because the unscaled components are large. Refit th
 same \code{details$chat}, or use a function that re-evaluates the fitted models with a common 
 c-hat (\code{\link{commonChat}}).
 
-For telemetry type `marking' the likelihood includes a component for the pattern of unmarked cues
-across detectors only when density has covariates (including session) and \code{CL = FALSE}.
-A model without that component (e.g., \code{D ~ 1}) cannot be compared by AIC with one that has it
-(e.g., \code{D ~ session}); the `likelihood' element is FALSE in that case.
+For telemetry type `marking' the full likelihood (\code{CL = FALSE}) includes a component for the
+pattern of unmarked cues across detectors, whether or not density has covariates; this includes
+\code{D ~ 1} and \code{D ~ session}, which are therefore comparable. Fits from secr 5.6.1 and
+earlier lacked the component when density had no covariates (\code{D ~ 1}). Models that differ in
+this respect cannot be compared by AIC, and the `likelihood' element is FALSE in that case.
 For other fits this element is always TRUE.
 
 All elements in the output must be TRUE for valid AIC comparison or model averaging using AIC or

@@ -58,9 +58,11 @@ for mark-resight models, and is usually computed within \code{secr.fit}
 `chat` is a vector of length 2; for multiple sessions it is a 2-column matrix.
 For telemetry type `marking' (see \code{\link{make.marking}}) `chat' has three elements
 (a scalar is repeated): the overdispersion of the total count of unmarked sightings, of
-unidentified marked sightings Tm, and, for models with density covariates, of the spread of
-unmarked sightings across detectors (usually the Pearson chi-square statistic divided by its
-degrees of freedom, at least 1). Simulation of `chat' (\code{details$nsim}) is not available for
+unidentified marked sightings Tm, and of the spread of unmarked sightings across detectors
+(usually the Pearson chi-square statistic divided by its degrees of freedom, at least 1). The
+last element scales the component of the likelihood for the pattern of unmarked sightings across
+detectors, which is included in every full likelihood (\code{CL = FALSE}), also for \code{D ~ 1}
+(before secr 5.6.2 it was included only when density had covariates). Simulation of `chat' (\code{details$nsim}) is not available for
 this telemetry type; use \code{details$chatmethod = "analytic"}.
 
 \code{details$chatmethod} is \code{"simulate"} (default, except for telemetry type `marking') or
@@ -79,9 +81,8 @@ simulation (the variance of the pooled count divided by its naive Poisson or bin
 for count, proximity and multi detectors, a Poisson or fixed (binomial) number of animals
 (\code{details$distribution}), and is currently available for (i) sighting-only data (all
 \code{markocc} 0, i.e. all animals marked beforehand), and (ii) telemetry type 'marking', for
-which the posterior variance of the marked animals' contribution is included and, for
-models with density covariates, the Pearson dispersion of the spread of unmarked sightings
-across detectors is also returned. It is not available when there are marking occasions or
+which the posterior variance of the marked animals' contribution is included and the Pearson
+dispersion of the spread of unmarked sightings across detectors is also returned. It is not available when there are marking occasions or
 unresolved sightings. For telemetry type 'marking' with \code{CL = TRUE} the overdispersion of
 the total count is not used and is returned as 1; the dispersion across detectors applies as
 usual when there is a density model. The overdispersion is much larger for a Poisson than a fixed number

@@ -135,7 +135,8 @@ AICcompatible.secrlist <- function(object, ...) {
         ## models the scaled log-likelihoods are not on a common scale (see secr_chatOK)
         chatOK <- sapply(allargs[-1], function(x) secr_chatOK(x, allargs[[1]]))
         ## telemetry 'marking' fits contain a likelihood component (the pattern of unmarked cues
-        ## across detectors) only when density has covariates, including session
+        ## across detectors) when CL = FALSE (since 2026-12-01 also when D ~ 1); fits from
+        ## secr 5.6.1 and earlier differ (D ~ 1 lacked it)
         likOK <- sapply(allargs[-1], function(x) secr_markinglik(x) == secr_markinglik(allargs[[1]]))
     }
     c(data = all(dataOK),  CL = all(CLOK), groups = all(groupsOK), hcov = all(hcovOK),
@@ -158,13 +159,14 @@ secr_chatOK <- function (a, b, tol = 1e-6) {
 }
 
 ## Does a telemetry 'marking' fit include the component for the pattern of unmarked cues across
-## detectors? (generalsecrloglik: density has covariates, including session, and not CL)
+## detectors? (generalsecrloglik: every full likelihood, i.e. not CL; before 2026-12-01 only when
+## density had covariates, including session)
 ## FALSE for other fits, so that the check has no effect on them.
 secr_markinglik <- function (object) {
     cap <- object$capthist
     tt <- try(telemetrytype(traps(if (ms(cap)) cap[[1]] else cap)), silent = TRUE)
     if (inherits(tt, "try-error") || !identical(tt, "marking")) return (FALSE)
-    isTRUE(!object$CL) && length(object$parindx$D) > 1
+    isTRUE(!object$CL)
 }
 ############################################################################################
 

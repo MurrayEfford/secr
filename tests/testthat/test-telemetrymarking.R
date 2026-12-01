@@ -35,9 +35,9 @@ beta1 <- log(c(32.261, 0.65045, 3.94255))
 betaq <- c(log(c(79.25, 0.6656, 3.9629)), qlogis(0.6369))
 
 test_that("log-likelihood unchanged", {
-    expect_equal(LL(ch,  beta1, chat1),         -5717.931939, tolerance = 1e-6)
-    expect_equal(LL(ch,  beta1, chat1, "mask"), -5891.899452, tolerance = 1e-6)
-    expect_equal(LL(chq, betaq, chatq),         -4364.148674, tolerance = 1e-6)
+    expect_equal(LL(ch,  beta1, chat1),         -5775.764139, tolerance = 1e-6)
+    expect_equal(LL(ch,  beta1, chat1, "mask"), -5949.731652, tolerance = 1e-6)
+    expect_equal(LL(chq, betaq, chatq),         -5190.504748, tolerance = 1e-6)
 })
 
 ## No 1% change in any parameter increases the log-likelihood at the RTMB estimates,
@@ -270,9 +270,9 @@ betas5 <- c(betas, qlogis(0.5))      # pmix free, evaluated at equal classes
 
 test_that("sex classes: log-likelihood unchanged and maximal at RTMB estimates", {
     ## pmix free but evaluated at equal classes (RTMB comparison uses a population ratio of 0.5)
-    expect_equal(LLs(betas5), -8456.278150, tolerance = 1e-6)
+    expect_equal(LLs(betas5), -9256.257872, tolerance = 1e-6)
     ## pmix at the proportion of class M among the marked animals
-    expect_equal(LLs(c(betas, qlogis(13/24))), -8456.216831, tolerance = 1e-6)
+    expect_equal(LLs(c(betas, qlogis(13/24))), -9256.177510, tolerance = 1e-6)
     ## no 2% change in any parameter increases the log-likelihood (D differs from RTMB by 0.7%
     ## because RTMB uses a negative binomial for Tu)
     l0 <- LLs(betas5)

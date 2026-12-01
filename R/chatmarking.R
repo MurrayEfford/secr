@@ -20,8 +20,8 @@
 ##           the marked animals, which are subtracted.
 ##  [2] Tm   1 (unidentified marked cues are treated as Poisson)
 ##  [3] shape  Pearson chi-square of the unmarked counts across detectors about their
-##           expected shape, divided by its degrees of freedom (at least 1); used only
-##           when density has coefficients (it scales the conditional likelihood)
+##           expected shape, divided by its degrees of freedom (at least 1); it scales
+##           the shape component of the likelihood (conditional multinomial)
 secr_chatmarking <- function (hk, PIA, usge, markocc, density, cellsize, pmixpop,
                               ElamK, EL2, Tu, Tumusk, nz, n.distrib) {
     K    <- dim(PIA)[4]
@@ -53,14 +53,12 @@ secr_chatmarking <- function (hk, PIA, usge, markocc, density, cellsize, pmixpop
     vex  <- if (n.distrib == 1) J2 - J1^2 / Nexp else J2
     chatTu <- if (mu > 0) 1 + max(0, (vex + Vs) / mu) else NA
 
-    shape <- 1
-    if (nz > 0) {
-        Tuk   <- rowSums(Tu)[seq_len(k1)]
-        mupop <- rowSums(Tumusk)[seq_len(k1)]
-        ex <- sum(Tuk) * mupop / sum(mupop)
-        ok <- ex > 0
-        shape <- max(1, sum((Tuk[ok] - ex[ok])^2 / ex[ok]) / max(1, sum(ok) - 1 - nz))
-    }
+    ## 2026-12-01 also for nz = 0 (D ~ 1): the shape component is in every full likelihood
+    Tuk   <- rowSums(Tu)[seq_len(k1)]
+    mupop <- rowSums(Tumusk)[seq_len(k1)]
+    ex <- sum(Tuk) * mupop / sum(mupop)
+    ok <- ex > 0
+    shape <- max(1, sum((Tuk[ok] - ex[ok])^2 / ex[ok]) / max(1, sum(ok) - 1 - nz))
     c(chatTu, 1, shape)
 }
 
