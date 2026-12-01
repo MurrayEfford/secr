@@ -1,4 +1,4 @@
-Changes in version 5.6.2 (2026-12-01)
+Changes in version 5.6.2 (2026-12-02)
 
 New features or changed behaviour of old functions
     o  secr.fit() new details argument 'bysession' evaluates session components 
@@ -24,6 +24,9 @@ Bugs fixed
     o  secr.fit(details = list(LLonly = TRUE)) with chatmethod = "analytic" returned 
        the negative c-hat vector instead of the log-likelihood. It now evaluates 
        c-hat at the start and returns the scaled log-likelihood.
+
+Other
+    o  improved documentation of parallel options and added tests 
        
 Changes in version 5.6.1 (2026-11-25)
 
